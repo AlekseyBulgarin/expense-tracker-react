@@ -1,33 +1,13 @@
-import React, { useContext } from 'react'
-import { GlobalContext } from '../context/GlobalState'
+import { useContext } from 'react';
+import { GlobalContext } from '../context/GlobalState';
+import { formatMoney } from '../money.js';
 
-const EncomeExpenses = () => {
-  const { transactions } = useContext(GlobalContext);
-  
-  const amounts = transactions.map(transaction => transaction.amount);
-
-  const income = amounts
-    .filter(item => item > 0)
-    .reduce((acc, item) => (acc += item), 0)
-    .toFixed(2);
-
-  const expense = (
-    amounts.filter(item => item < 0).reduce((acc, item) => (acc += item), 0) *
-    -1
-  ).toFixed(2);
-
+export default function IncomeExpenses() {
+  const { income, expenses } = useContext(GlobalContext);
   return (
     <div className="inc-exp-container">
-        <div>
-          <h4>Income</h4>
-          <p id="money-plus" className="money plus">{income}</p>
-        </div>
-        <div>
-          <h4>Expense</h4>
-          <p id="money-minus" className="money minus">{expense}</p>
-        </div>
+      <div><h4>Income</h4><p className="money plus">{formatMoney(income)}</p></div>
+      <div><h4>Expenses</h4><p className="money minus">{formatMoney(expenses)}</p></div>
     </div>
-  )
+  );
 }
-
-export default EncomeExpenses

@@ -1,3 +1,4 @@
+import { totals } from '../money.js';
 import React, { createContext, useReducer } from 'react';
 import AppReducer from './AppReducer';
 
@@ -30,6 +31,7 @@ export const GlobalProvider = ({ children }) => {
 
     return (<GlobalContext.Provider value={{
         transactions: state.transactions,
+        ...totals(state.transactions),
         deleteTransaction,
         addTransaction
     }}>

@@ -1,43 +1,40 @@
-import React, {useState, useContext} from 'react'
+import { useContext, useState } from 'react';
 import { GlobalContext } from '../context/GlobalState';
+import { parseCents } from '../money.js';
 
-const AddTransaction = () => {
-  const [text, setText] = useState('');
-  const [amount, setAmount] = useState(0);
+let nextId = 1;
 
+export default function AddTransaction() {
   const { addTransaction } = useContext(GlobalContext);
+  const [error, setError] = useState('');
 
-  const onSubmit = e => {
-    e.preventDefault();
-
-    const newTransaction = {
-      id: Math.floor(Math.random() * 100000000),
-      text,
-      amount: +amount
+  function onSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const text = form.elements.description.value.trim();
+    const cents = parseCents(form.elements.amount.value);
+    if (!text || cents === null) {
+      setError(!text ? 'Enter a description.' : 'Enter a nonzero amount with up to two decimal places.');
+      form.elements[!text ? 'description' : 'amount'].focus();
+      return;
     }
-
-    addTransaction(newTransaction);
+    addTransaction({ text, cents, id: nextId++ });
+    setError('');
+    form.reset();
+    form.elements.description.focus();
   }
 
   return (
     <>
-      <h3>Add new transaction</h3>
-      <form onSubmit={onSubmit}>
-        <div className="form-control">
-          <label htmlFor="text">Text</label>
-          <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Enter text..." />
-        </div>
-        <div className="form-control">
-          <label htmlFor="amount"
-            >Amount <br />
-            (negative - expense, positive - income)</label
-          >
-          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Enter amount..." />
-        </div>
-        <button className="btn">Add transaction</button>
+      <h3>Add transaction</h3>
+      <form onSubmit={onSubmit} onInput={() => setError('')}>
+        <label htmlFor="description">Description</label>
+        <input id="description" name="description" type="text" maxLength={100} required />
+        <label htmlFor="amount">Amount in USD (negative for expenses)</label>
+        <input id="amount" name="amount" type="text" maxLength={20} placeholder="-12.50" required />
+        <div role="alert">{error}</div>
+        <button type="submit" className="btn">Add transaction</button>
       </form>
     </>
-  )
+  );
 }
-
-export default AddTransaction
