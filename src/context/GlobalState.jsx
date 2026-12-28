@@ -1,40 +1,17 @@
+import { createContext, useReducer } from 'react';
 import { totals } from '../money.js';
-import React, { createContext, useReducer } from 'react';
-import AppReducer from './AppReducer';
+import reducer from './AppReducer.js';
 
-// Initial state
-const inititalState = { 
-    transactions: []
-}
+export const GlobalContext = createContext(null);
 
-// Create context
-export const GlobalContext = createContext(inititalState);
-
-// Provider component
-export const GlobalProvider = ({ children }) => {
-    const [state, dispatch] = useReducer(AppReducer, inititalState);
-
-    // Actions 
-    function deleteTransaction(id) {
-        dispatch({
-            type: 'DELETE_TRANSACTION',
-            payload: id
-        });
-    }
-
-    function addTransaction(transaction) {
-        dispatch({
-            type: 'ADD_TRANSACTION',
-            payload: transaction
-        });
-    }
-
-    return (<GlobalContext.Provider value={{
-        transactions: state.transactions,
-        ...totals(state.transactions),
-        deleteTransaction,
-        addTransaction
-    }}>
-        {children}
-    </GlobalContext.Provider>);
+export function GlobalProvider({ children }) {
+  const [state, dispatch] = useReducer(reducer, { transactions: [], removed: null });
+  const value = {
+    ...state,
+    ...totals(state.transactions),
+    addTransaction: payload => dispatch({ type: 'ADD_TRANSACTION', payload }),
+    deleteTransaction: payload => dispatch({ type: 'DELETE_TRANSACTION', payload }),
+    undoDelete: () => dispatch({ type: 'UNDO_DELETE' }),
+  };
+  return <GlobalContext.Provider value={value}>{children}</GlobalContext.Provider>;
 }

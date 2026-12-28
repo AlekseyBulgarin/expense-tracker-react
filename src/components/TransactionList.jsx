@@ -1,18 +1,22 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react';
 import { GlobalContext } from '../context/GlobalState';
 import Transaction from './Transaction';
 
-const TransactionList = () => {
-  const { transactions } = useContext(GlobalContext);
-  
+export default function TransactionList() {
+  const { transactions, removed, undoDelete } = useContext(GlobalContext);
   return (
-    <>
-       <h3>History</h3>
-      <ul id="list" className="list">
-        {transactions.map(transaction => (<Transaction key={transaction.id} transaction={transaction} />))}
+    <section aria-labelledby="history">
+      <h3 id="history">History</h3>
+      <div role="status">
+        {removed && <>
+          Deleted {removed.item.text}.{' '}
+          <button type="button" onClick={undoDelete}>Undo</button>
+        </>}
+      </div>
+      {transactions.length === 0 && <p>No transactions yet.</p>}
+      <ul className="list">
+        {transactions.map(item => <Transaction key={item.id} transaction={item} />)}
       </ul>
-    </>
-  )
+    </section>
+  );
 }
-
-export default TransactionList
