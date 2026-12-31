@@ -9,6 +9,7 @@ export function GlobalProvider({ children }) {
   const value = {
     ...state,
     ...totals(state.transactions),
+    restore: payload => dispatch({ type: 'RESTORE', payload }),
     addTransaction: payload => dispatch({ type: 'ADD_TRANSACTION', payload }),
     deleteTransaction: payload => dispatch({ type: 'DELETE_TRANSACTION', payload }),
     undoDelete: () => dispatch({ type: 'UNDO_DELETE' }),

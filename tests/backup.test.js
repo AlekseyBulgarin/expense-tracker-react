@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeBackup, MAX_ROWS } from '../src/backup.js';
+import reduce from '../src/context/AppReducer.js';
+import { makeBackup, MAX_ROWS, MAX_BYTES, readBackup } from '../src/backup.js';
 
 const row = { id: 8, text: 'Перевод', cents: -900719925474099301n };
 
@@ -13,4 +14,36 @@ test('exports exact cents as strings and excludes internal identifiers', async (
 
 test('rejects oversized exports rather than saving a truncated history', () => {
   assert.throws(() => makeBackup(Array(MAX_ROWS + 1).fill(row)), /5,000/);
+});
+
+test('round trip preserves order and separates restored IDs from new entries', async () => {
+  const rows = await readBackup(makeBackup([row, { ...row, cents: 1n }]));
+  assert.deepEqual(rows, [{ ...row, id: -1 }, { ...row, id: -2, cents: 1n }]);
+  const restored = reduce({ transactions: [] }, { type: 'RESTORE', payload: rows });
+  const added = reduce(restored, { type: 'ADD_TRANSACTION', payload: { ...row, id: 1 } });
+  assert.deepEqual(reduce(added, { type: 'DELETE_TRANSACTION', payload: 1 }).transactions, rows);
+});
+
+test('restore never overwrites new entries or pending undo', () => {
+  for (const state of [{ transactions: [row] }, { transactions: [], removed: { item: row, index: 0 } }]) {
+    assert.equal(reduce(state, { type: 'RESTORE', payload: [row] }), state);
+  }
+});
+
+test('rejects malformed or oversized files and unsupported currencies', async () => {
+  await assert.rejects(readBackup({ size: MAX_BYTES + 1 }), /2 MiB/);
+  await assert.rejects(readBackup(new Blob(['{'])), SyntaxError);
+  const valid = JSON.parse(await makeBackup([row]).text());
+  for (const patch of [{ currency: 'EUR' }, { version: 2 }, { transactions: [] }]) {
+    await assert.rejects(readBackup(new Blob([JSON.stringify({ ...valid, ...patch })])));
+  }
+});
+
+test('one invalid row rejects the entire file', async () => {
+  const data = JSON.parse(await makeBackup([row]).text());
+  const first = data.transactions[0];
+  for (const bad of [null, { text: ' ' }, { cents: 2 }, { cents: '0' }, { cents: '1e6' }, { cents: '1'.repeat(23) }]) {
+    data.transactions[1] = bad && { ...first, ...bad };
+    await assert.rejects(readBackup(new Blob([JSON.stringify(data)])), /row 2/);
+  }
 });

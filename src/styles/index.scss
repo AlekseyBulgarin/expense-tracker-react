@@ -157,3 +157,12 @@ button {
     border: none;
   }
 }
+
+input[type='file'] {
+  display: block;
+  max-width: 100%;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

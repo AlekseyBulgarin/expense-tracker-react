@@ -1,6 +1,9 @@
 export default function reducer(state, { type, payload }) {
   const { transactions, removed } = state;
   switch (type) {
+    case 'RESTORE':
+      if (transactions.length || removed || !payload.length) return state;
+      return { transactions: payload, removed: null };
     case 'ADD_TRANSACTION':
       return { transactions: [payload, ...transactions], removed: null };
     case 'DELETE_TRANSACTION': {
