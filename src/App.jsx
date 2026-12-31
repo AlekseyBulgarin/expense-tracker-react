@@ -1,3 +1,4 @@
+import Backup from './components/Backup'
 import './App.css'
 import Header from './components/Header'
 import Balance from './components/Balance'
@@ -18,6 +19,7 @@ function App() {
         <EncomeExpenses />
         <TransactionList />
         <AddTransaction />
+        <Backup />
       </div>
     </GlobalProvider>
   )
