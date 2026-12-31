@@ -48,3 +48,12 @@ test('only the last deletion is reversible until the next addition', () => {
   const added = add(twice, 4, 50n);
   assert.equal(undo(added), added);
 });
+
+test('accepts fractional shorthand and pasted minus signs without guessing grouping', () => {
+  assert.equal(parseCents('.5'), 50n);
+  assert.equal(parseCents('−,09'), -9n);
+  assert.equal(parseCents('−600'), -60000n);
+  for (const invalid of ['.', '-,', '1,000', '-.003', '−-1']) {
+    assert.equal(parseCents(invalid), null);
+  }
+});

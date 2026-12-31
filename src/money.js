@@ -1,5 +1,6 @@
 export function parseCents(input) {
-  const match = /^([+-]?)(\d+)(?:[.,](\d{1,2}))?$/.exec(input.trim());
+  const normalized = input.trim().replace(/^−/, '-').replace(/^([+-]?)(?=[.,])/, sign => sign + '0');
+  const match = /^([+-]?)(\d+)(?:[.,](\d{1,2}))?$/.exec(normalized);
   if (!match) return null;
   const [, sign, dollars, fraction = ''] = match;
   const cents = BigInt(dollars + fraction.padEnd(2, '0'));
