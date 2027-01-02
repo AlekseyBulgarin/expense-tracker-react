@@ -47,3 +47,17 @@ test('one invalid row rejects the entire file', async () => {
     await assert.rejects(readBackup(new Blob([JSON.stringify(data)])), /row 2/);
   }
 });
+
+test('export rejects entries that cannot be restored exactly', () => {
+  assert.throws(() => makeBackup([]), /empty/);
+  for (const patch of [{ cents: 0n }, { cents: 1.5 }, { cents: 10n ** 22n },
+    { text: ' ' }, { text: 'a'.repeat(101) }]) {
+    assert.throws(() => makeBackup([row, { ...row, ...patch }]), /row 2/);
+  }
+});
+
+test('rejects invalid UTF-8 rather than silently changing a description', async () => {
+  const bytes = new Uint8Array(await makeBackup([row]).arrayBuffer());
+  bytes[bytes.indexOf(0xd0)] = 0xff;
+  await assert.rejects(readBackup(new Blob([bytes])), TypeError);
+});
