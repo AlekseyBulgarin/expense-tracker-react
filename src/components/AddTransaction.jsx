@@ -15,7 +15,7 @@ export default function AddTransaction() {
     const cents = parseCents(form.elements.amount.value);
     if (!text || cents === null) {
       const field = !text ? 'description' : 'amount';
-      setError({ field, message: !text ? 'Enter a description.' : 'Enter a nonzero amount with up to two decimal places.' });
+      setError({ field, message: !text ? 'Enter a description.' : 'Enter a nonzero amount of up to 20 characters with at most two decimal places.' });
       form.elements[field].focus();
       return;
     }
@@ -41,7 +41,7 @@ export default function AddTransaction() {
         <label htmlFor="description">Description</label>
         <input id="description" {...validation("description")} name="description" type="text" maxLength={100} required />
         <label htmlFor="amount">Amount in USD (negative for expenses)</label>
-        <input id="amount" {...validation("amount")} name="amount" type="text" maxLength={20} placeholder="-12.50" required />
+        <input id="amount" {...validation("amount")} name="amount" type="text" placeholder="-12.50" required />
         <div id="entry-error" role="alert">{error?.message}</div>
         <button type="submit" className="btn">Add transaction</button>
       </form>

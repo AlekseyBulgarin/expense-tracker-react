@@ -1,4 +1,5 @@
 export function parseCents(input) {
+  if (input.trim().length > 20) return null;
   const normalized = input.trim().replace(/^−/, '-').replace(/^([+-]?)(?=[.,])/, sign => sign + '0');
   const match = /^([+-]?)(\d+)(?:[.,](\d{1,2}))?$/.exec(normalized);
   if (!match) return null;

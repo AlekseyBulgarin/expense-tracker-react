@@ -57,3 +57,9 @@ test('accepts fractional shorthand and pasted minus signs without guessing group
     assert.equal(parseCents(invalid), null);
   }
 });
+
+test('never silently accepts the first 20 characters of a larger amount', () => {
+  assert.equal(parseCents('9'.repeat(20)), 10n ** 22n - 100n);
+  assert.equal(parseCents('9'.repeat(21)), null);
+  assert.equal(parseCents('-' + '1'.repeat(20)), null);
+});
