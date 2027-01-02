@@ -26,3 +26,12 @@ test('search normalizes Unicode and spacing without changing stored text', () =>
   assert.equal(filterHistory([item], 'ЧАЙ с', 'all').matches[0], item);
   assert.equal(item.text, 'Чаи\u0306\u00a0  с молоком');
 });
+
+test('sorts exact signed amounts and keeps ties stable without mutating the ledger', () => {
+  const n = 2n ** 60n;
+  const items = Object.freeze([n + 1n, n, -1n, n].map((cents, id) => ({ id, text: 'x', cents })));
+  const ids = order => filterHistory(items, '', 'all', order).matches.map(x => x.id);
+  assert.deepEqual(ids('ascending'), [2, 1, 3, 0]);
+  assert.deepEqual(ids('descending'), [0, 1, 3, 2]);
+  assert.deepEqual(ids('original'), [0, 1, 2, 3]);
+});
