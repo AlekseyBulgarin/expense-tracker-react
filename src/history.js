@@ -17,3 +17,10 @@ export function filterHistory(rows, query, kind, order = 'original') {
   }
   return { matches, filtered: Boolean(term) || kind !== 'all', subtotal: totals(matches).balance };
 }
+
+export function historyPage(matches, requested) {
+  const size = 50;
+  const pages = Math.max(1, Math.ceil(matches.length / size));
+  const page = Math.max(1, Math.min(requested, pages));
+  return { page, pages, items: matches.slice((page - 1) * size, page * size) };
+}

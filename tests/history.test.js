@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterHistory } from '../src/history.js';
+import { filterHistory, historyPage } from '../src/history.js';
 
 const rows = [
   { text: 'Кофе', cents: -155n },
@@ -34,4 +34,14 @@ test('sorts exact signed amounts and keeps ties stable without mutating the ledg
   assert.deepEqual(ids('ascending'), [2, 1, 3, 0]);
   assert.deepEqual(ids('descending'), [0, 1, 3, 2]);
   assert.deepEqual(ids('original'), [0, 1, 2, 3]);
+});
+
+test('pagination clamps after deletion and preserves the full filtered subtotal', () => {
+  const list = Array.from({ length: 101 }, (_, id) => ({ id, cents: -1n, text: 'Bus' }));
+  const { matches, subtotal } = filterHistory(list, 'bus', 'expense');
+  assert.equal(subtotal, -101n);
+  assert.equal(historyPage(matches, 1).items.length, 50);
+  assert.deepEqual(historyPage(matches, 3), { page: 3, pages: 3, items: [list[100]] });
+  assert.equal(historyPage(matches.slice(0, 100), 3).page, 2);
+  assert.deepEqual(historyPage([], 1), { page: 1, pages: 1, items: [] });
 });
