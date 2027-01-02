@@ -31,6 +31,7 @@ export default function TransactionList() {
       {filtered && transactions.length > 0 && (
         <p aria-live="polite">{matches.length} of {transactions.length} shown. Subtotal: {formatMoney(subtotal)}. Balance includes all transactions.</p>
       )}
+      {transactions.length > 0 && !matches.length && <p role="status">No matches. Try clearing the filters.</p>}
       <ul className="list">
         {matches.map(item => <Transaction key={item.id} transaction={item} />)}
       </ul>

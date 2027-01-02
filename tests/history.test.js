@@ -20,3 +20,9 @@ test('combines a case-insensitive query and a sign filter without mutating the l
 test('an empty result has a zero subtotal and can still be cleared', () => {
   assert.deepEqual(filterHistory(rows, 'bus', 'income'), { matches: [], filtered: true, subtotal: 0n });
 });
+
+test('search normalizes Unicode and spacing without changing stored text', () => {
+  const item = { text: 'Чаи\u0306\u00a0  с молоком', cents: -5n };
+  assert.equal(filterHistory([item], 'ЧАЙ с', 'all').matches[0], item);
+  assert.equal(item.text, 'Чаи\u0306\u00a0  с молоком');
+});
