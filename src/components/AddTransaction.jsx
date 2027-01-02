@@ -1,12 +1,17 @@
 import { useContext, useState } from 'react';
 import { GlobalContext } from '../context/GlobalState';
+import { MAX_ROWS } from '../backup.js';
 import { parseCents } from '../money.js';
 
 let nextId = 1;
 
 export default function AddTransaction() {
-  const { addTransaction } = useContext(GlobalContext);
+  const { transactions, addTransaction } = useContext(GlobalContext);
   const [error, setError] = useState(null);
+
+  if (transactions.length >= MAX_ROWS) {
+    return <p role="status">This ledger has reached 5,000 entries. Save JSON before starting a new ledger in another tab, or remove an entry.</p>;
+  }
 
   function onSubmit(event) {
     event.preventDefault();

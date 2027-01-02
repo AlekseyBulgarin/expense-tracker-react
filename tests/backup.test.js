@@ -61,3 +61,11 @@ test('rejects invalid UTF-8 rather than silently changing a description', async 
   bytes[bytes.indexOf(0xd0)] = 0xff;
   await assert.rejects(readBackup(new Blob([bytes])), TypeError);
 });
+
+test('a full ledger can still be saved, restored and backed up again', async () => {
+  const full = Array(MAX_ROWS).fill({ text: 'Я'.repeat(100), cents: -(10n ** 22n - 1n) });
+  const file = makeBackup(full);
+  const restored = await readBackup(file);
+  assert.equal(restored.length, MAX_ROWS);
+  assert.equal(await makeBackup(restored).text(), await file.text());
+});
